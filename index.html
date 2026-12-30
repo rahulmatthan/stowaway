@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stowaway</title>
+<meta name="description" content="A daily word puzzle. Take one letter out of each word and find the stowaway.">
+<meta property="og:title" content="Stowaway"><meta property="og:description" content="A daily word puzzle. One letter in each word shouldn’t be there.">
+<meta property="og:url" content="https://exmachina.in/stowaway/"><meta property="og:image" content="https://exmachina.in/stowaway/icon.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stowaway"><meta name="theme-color" content="#f6e7cd">
+<style>
+:root{--sky:#f6e7cd;--ink:#0b2545;--tile:#fffdf6;--edge:#0002;--flag:#ffc832;--red:#c8321f;--sea:#14767c;
+--sz:min(calc((min(100vw,430px) - 40px)/6.84),8.2svh,56px);--gap:calc(var(--sz)*.1)}
+[data-k="1"]{--sea:#11647a}[data-k="2"]{--sea:#0f5072}[data-k="3"]{--sea:#0d3a60}[data-k="4"]{--sea:#0b2545}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:var(--sky)}
+body{color:#fff;font:500 17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100svh;display:flex;flex-direction:column;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.in{width:100%;max-width:430px;margin:0 auto;padding:0 20px}
+#sky{background:var(--sky);color:var(--ink);padding-top:calc(env(safe-area-inset-top) + 12px)}
+#sky .in{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:27px;font-weight:850;letter-spacing:-.025em;line-height:1.1}
+#q{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;font-weight:800;font-size:19px}#q i{font-style:normal;width:30px;height:30px;border:2.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1}
+#way{position:relative;height:50px;max-width:430px;margin:0 auto}
+#ship{position:absolute;bottom:3px;left:calc(20px + (100% - 100px)*var(--p,0));width:60px;transition:left 1.1s cubic-bezier(.4,0,.2,1);animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(2.5px) rotate(-1.8deg)}}
+#wave{position:relative;display:block;width:100%;height:12px;margin-top:-10px;margin-bottom:-1px;color:var(--sea);transition:color .9s}
+#sea{flex:1;background:var(--sea);transition:background .9s;display:flex}
+#sea .in{display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#meta{display:flex;justify-content:space-between;padding-top:8px;font-weight:650;font-variant-numeric:tabular-nums}
+#board{margin:auto;padding:12px 0;display:grid;gap:calc(var(--sz)*.22)}
+.row{display:flex;align-items:center;gap:calc(var(--sz)*.42)}.word{display:flex;width:calc(var(--sz)*5 + var(--gap)*4)}
+.t,.s{width:var(--sz);height:var(--sz);border-radius:calc(var(--sz)*.17);font-size:calc(var(--sz)*.56);font-weight:800;text-transform:uppercase;display:grid;place-items:center;flex:none;position:relative}
+.t{margin-right:var(--gap);background:var(--tile);color:var(--ink);box-shadow:0 3px 0 #0004;transition:width .18s,margin .18s,opacity .12s,transform .1s}
+.t:last-child{margin-right:0}.t:active{transform:translateY(3px)}.t.out{width:0;margin-right:0;opacity:0;pointer-events:none;overflow:hidden}
+.marks .t.can::after{content:"";position:absolute;bottom:9%;width:32%;height:4px;border-radius:2px;background:var(--red)}
+.s{background:#ffffff1c;box-shadow:inset 0 0 0 2px #ffffff40}.s.full{background:var(--flag);color:var(--ink);box-shadow:0 3px 0 #0004}.s.fixed{box-shadow:inset 0 0 0 3px var(--ink)}
+.ex .t,.ex .s{--sz:38px}.ex{display:grid;gap:7px;justify-content:start}.ex .t{box-shadow:0 0 0 1.5px #0b254526}.ex .t.y{background:var(--flag)}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.win .s{animation:hop .42s both;animation-delay:calc(var(--i)*60ms)}@keyframes hop{45%{transform:translateY(-12px)}}
+#say{min-height:68px;text-align:center;display:grid;align-content:center;gap:2px;text-wrap:balance}#say b{text-transform:uppercase}#clue{font-weight:700;color:var(--flag)}
+#bar,.push{display:flex;gap:10px;margin-top:8px}
+.b{flex:1;height:52px;border-radius:14px;background:#ffffff24;font-weight:750}.b:disabled{opacity:.4}.b.main{background:var(--flag);color:var(--ink)}
+.sheet{position:fixed;inset:0;overflow:auto;z-index:2;display:flex}.sheet>.in{display:flex;flex-direction:column;gap:18px;padding:calc(env(safe-area-inset-top) + 26px) 24px calc(env(safe-area-inset-bottom) + 18px);min-height:100%;height:max-content}
+.sheet h2{font-size:33px;line-height:1.08;font-weight:850;letter-spacing:-.025em;text-wrap:balance}
+.sheet .push{margin-top:auto}
+#how{background:var(--sky);color:var(--ink)}#how .b{background:var(--ink);color:#fff}
+#end{background:#0b2545}
+.nums{display:flex;gap:26px}.nums b{display:block;font-size:31px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.15}.nums span{font-size:15px;opacity:.8}
+#ec{display:grid;gap:6px}#ec p{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.05em;padding:8px 14px;border-radius:11px}#ec span{font-weight:550;font-size:15px;text-transform:none;letter-spacing:0}
+.star,.nums i,#ec i{color:var(--flag);font-style:normal}.nums i{font-size:.8em;margin-left:2px}#ec i{font-size:19px;margin-left:5px}#solo{font-weight:700;color:var(--flag)}
+#next b{display:block;font-size:44px;font-weight:850;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--flag)}
+#tray{position:fixed;inset:0;z-index:2;background:#0b254599;display:flex;align-items:flex-end}
+#tray>div{background:var(--sky);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 16px);width:100%;max-width:430px;margin:0 auto;display:grid;gap:9px}
+#tray h2{font-size:21px;font-weight:850}#tray button{text-align:left;background:#fffdf6;border-radius:14px;padding:11px 16px;line-height:1.3}#tray button b{display:block;font-weight:800}#tray button span{font-size:15px}#tray button:disabled{opacity:.45}#tray #no{background:none;text-align:center;font-weight:750}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body data-k="0">
+<header id="sky"><div class="in"><h1>Stowaway</h1><button id="q" aria-label="How to play"><i>?</i></button></div>
+<div id="way" aria-hidden="true"><svg id="ship" viewBox="0 0 60 42"><path d="M27 4h9v13h-9z" fill="#c8321f"/><path d="M27 7.5h9v3.5h-9z" fill="#fffdf6"/><path d="M14 17h31v9H14z" fill="#fffdf6"/><path d="M19 20h4v3h-4zM27 20h4v3h-4zM35 20h4v3h-4z" fill="#0b2545"/><path d="M2 26h56l-8 15H11z" fill="#0b2545"/><path d="M7 34h47l-1.7 3H8.7z" fill="#ffc832"/></svg></div></header>
+<svg id="wave" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 6Q12.5 0 25 6T50 6T75 6T100 6T125 6T150 6T175 6T200 6T225 6T250 6T275 6T300 6T325 6T350 6T375 6T400 6V12H0Z"/></svg>
+<main id="sea"><div class="in"><div id="meta"><span id="deep"></span><span id="time"></span></div><div id="board"></div>
+<div id="say"><p id="clue" hidden></p><p id="msg" role="status"></p></div>
+<div id="bar"><button class="b" id="clear">Put back</button><button class="b" id="hint">Hint</button></div></div></main>
+
+<div id="tray" hidden><div role="dialog" aria-label="Hints"><h2>Need a hand?</h2><p>A hint costs you this set’s star.</p>
+<button id="h1"><b>Read me a clue</b><span>A crossword clue to the hidden word</span></button>
+<button id="h2"><b>Mark the suspects</b><span>Underline every letter that could come out</span></button>
+<button id="h3"><b>Catch one for me</b><span>Take out one right letter</span></button>
+<button id="no">Not yet</button></div></div>
+
+<section class="sheet" id="how" hidden><div class="in"><h2>One letter in each word shouldn’t be there</h2>
+<p>Tap it to take it out. What’s left must still be a word.</p><div class="ex" id="ex" aria-hidden="true"></div>
+<p>The five stowaways spell a hidden word, read downwards. Here it’s LEARN.</p>
+<p>That word opens the next set. There are five sets a day, and each has more possible stowaways than the last. Solve a set without a hint to earn its star.</p>
+<div class="push"><button class="b" id="go">Play</button></div></div></section>
+
+<section class="sheet" id="end" hidden><div class="in"><h2 id="et"></h2><div class="nums" id="en"></div><p id="solo" hidden></p><div id="ec"></div>
+<div id="next"><span>Next stowaway in</span><b id="cd"></b></div>
+<div class="push"><button class="b main" id="share">Share</button><button class="b main" id="today" hidden>Play today’s</button></div></div></section>
+<script>
+const $=q=>document.getElementById(q),LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('stow1.'+k));localStorage.setItem('stow1.'+k,JSON.stringify(v))}catch(e){return null}};
+const DEEP=['Shallows','Reef','Drop-off','Deep water','Trench'],SEA=['#14767c','#11647a','#0f5072','#0d3a60','#06172e'];
+const today=()=>{const d=new Date();return Math.max(1,Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,30))/864e5)+1)};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let D,g,busy=false,last=Date.now();
+const PL=()=>D.puzzles[g.p],SET=()=>PL()[g.k],fresh=()=>({pick:[-1,-1,-1,-1,-1],fix:[],clue:false,marks:false});
+function start(){const n=today();g={n,p:(n-1)%D.puzzles.length,k:0,...fresh(),log:[0,1,2,3,4].map(()=>[0,0]),t:0,done:false};save();$('end').hidden=true;draw();say('Take one letter out of each word')}
+const save=()=>LS('day',g),say=h=>$('msg').innerHTML=h,cut=(w,i)=>w.slice(0,i)+w.slice(i+1);
+function draw(){const[ws]=SET();document.body.dataset.k=g.k;$('way').style.setProperty('--p',(g.done?5:g.k)/5);
+  $('board').innerHTML=ws.map((w,r)=>`<div class="row" style="--i:${r}"><div class="word">${[...w].map((c,i)=>`<button class="t${D.cuts[w].includes(i)?' can':''}" data-r="${r}" data-i="${i}" aria-label="Take ${c.toUpperCase()} out of ${w}">${c}</button>`).join('')}</div><button class="s" data-s="${r}"></button></div>`).join('');
+  $('board').className='';paint();clock()}
+function paint(){const[ws,a]=SET();document.querySelectorAll('#board .row').forEach((el,r)=>{const p=g.pick[r];
+  el.querySelectorAll('.t').forEach((t,i)=>{t.classList.toggle('out',i===p);t.tabIndex=i===p?-1:0});
+  const s=el.querySelector('.s');s.textContent=p<0?'':ws[r][p];s.className='s'+(p<0?'':' full')+(g.fix.includes(r)?' fixed':'');s.disabled=p<0;s.setAttribute('aria-label',p<0?'Empty':'Put '+ws[r][p].toUpperCase()+' back')});
+  $('board').classList.toggle('marks',g.marks);$('clue').hidden=!g.clue;$('clue').textContent=g.clue?D.clues[a]:'';
+  $('clear').disabled=!g.pick.some((p,r)=>p>=0&&!g.fix.includes(r))}
+function clock(){$('deep').textContent=`${DEEP[g.k]}, ${g.k+1} of 5`;$('time').textContent=mmss(g.t)}
+setInterval(()=>{const n=Date.now(),d=(n-last)/1e3;last=n;if(!g||g.done||document.hidden||!$('how').hidden||d>3)return;g.t+=d;clock()},500);
+document.addEventListener('visibilitychange',()=>{last=Date.now();if(g)save();tick()});
+function lift(r,i){const w=SET()[0][r];if(g.fix.includes(r))return say('That one’s already right');
+  if(!D.cuts[w].includes(i)){g.log[g.k][0]++;save();const el=document.querySelectorAll('#board .word')[r];el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');return say(`<b>${cut(w,i)}</b> isn’t a word`)}
+  g.pick[r]=i;paint();save();check(r)}
+function check(r){const[ws,a]=SET(),got=g.pick.map((p,j)=>p<0?'':ws[j][p]).join('');
+  if(got===a)return won(a);
+  if(got.length===5)return say(`Five good words, but <b>${got}</b> isn’t the stowaway`);
+  say(`<b>${cut(ws[r],g.pick[r])}</b> is a word`)}
+function won(a){busy=true;$('board').classList.add('win');const star=!g.log[g.k][1];say(star?`<span class="star">★</span> <b>${a}</b>, without a hint`:`<b>${a}</b>`);$('clear').disabled=true;
+  const from=[...document.querySelectorAll('#board .s')].map(e=>e.getBoundingClientRect());
+  if(g.k===4){g.done=true;finish();$('way').style.setProperty('--p',1);setTimeout(()=>{busy=false;show()},1300);return}
+  g.k++;Object.assign(g,fresh());save();
+  setTimeout(()=>{draw();say(`<b>${a}</b> has a stowaway of its own`);
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const rows=[...document.querySelectorAll('#board .row')];
+      rows[0].querySelectorAll('.t').forEach((t,i)=>{const b=t.getBoundingClientRect(),f=from[i];
+        t.animate([{transform:`translate(${f.left-b.left}px,${f.top-b.top}px)`,background:'#ffc832'},{transform:'none',background:'#fffdf6'}],{duration:520,delay:i*45,easing:'cubic-bezier(.3,.9,.3,1)',fill:'backwards'})});
+      rows.slice(1).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:280,delay:380+i*60,fill:'backwards'}))}
+    busy=false},star?1250:850)}
+function finish(){const s=LS('stats')||{streak:0,last:0,played:0};
+  if(s.last!==g.n){s.streak=s.last===g.n-1?s.streak+1:1;s.last=g.n;s.played++;s.solo=sum(1)?0:(s.solo||0)+1;LS('stats',s)}save()}
+const sum=j=>g.log.reduce((a,b)=>a+b[j],0),pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function show(){const s=LS('stats')||{},sl=sum(0),h=sum(1);
+  $('et').textContent=h===0?(sl?'All five caught, without a hint':'A perfect voyage'):'Safe in port, with a little help';
+  $('en').innerHTML=[[mmss(g.t),'time'],[sl,sl===1?'slip':'slips'],[g.log.filter(l=>!l[1]).length+'<i>★</i>','of 5 stars'],[s.streak||1,'day streak']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('ec').innerHTML=PL().map((x,i)=>{const[l,m]=g.log[i];return`<p style="background:${SEA[i]}">${x[1]}<span>${[m&&pl(m,'hint'),l&&pl(l,'slip')].filter(Boolean).join(', ')}${m?'':' <i>★</i>'}</span></p>`}).join('');
+  $('solo').hidden=!(s.solo>1);$('solo').textContent=`${s.solo} days running without a hint`;$('share').textContent='Share';$('end').hidden=false;tick()}
+function tick(){if($('end').hidden||!g)return;const d=new Date(),open=today()!==g.n;
+  $('next').hidden=open;$('today').hidden=!open;$('share').hidden=open;if(open)return;
+  const x=Math.max(0,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/1e3)),z=v=>String(v).padStart(2,'0');
+  $('cd').textContent=z(Math.floor(x/3600))+':'+z(Math.floor(x/60)%60)+':'+z(x%60)}
+setInterval(tick,500);
+$('board').onclick=e=>{if(busy||g.done)return;const t=e.target.closest('.t'),s=e.target.closest('.s');
+  if(t)lift(+t.dataset.r,+t.dataset.i);else if(s){const r=+s.dataset.s;if(g.fix.includes(r))return say('That one’s already right');g.pick[r]=-1;paint();save();say('')}};
+$('clear').onclick=()=>{if(busy)return;g.pick=g.pick.map((p,r)=>g.fix.includes(r)?p:-1);paint();save();say('')};
+$('hint').onclick=()=>{if(busy||g.done)return;$('h1').disabled=g.clue;$('h2').disabled=g.marks;$('tray').hidden=false;$('no').focus({preventScroll:true})};
+const used=f=>()=>{$('tray').hidden=true;g.log[g.k][1]++;say('');f();save()};
+$('h1').onclick=used(()=>{g.clue=true;paint()});$('h2').onclick=used(()=>{g.marks=true;paint();say('Underlined letters can come out')});
+$('h3').onclick=used(()=>{const[ws,a]=SET(),bad=[0,1,2,3,4].filter(r=>!g.fix.includes(r)&&!(g.pick[r]>=0&&ws[r][g.pick[r]]===a[r]));
+  const r=bad.sort((x,y)=>D.cuts[ws[y]].length-D.cuts[ws[x]].length)[0];g.pick[r]=D.cuts[ws[r]].find(i=>ws[r][i]===a[r]);g.fix.push(r);paint();check(r)});
+$('no').onclick=()=>$('tray').hidden=true;$('tray').onclick=e=>{if(e.target===$('tray'))$('tray').hidden=true};
+document.onkeydown=e=>{if(e.key==='Escape')$('tray').hidden=true};
+$('q').onclick=()=>$('how').hidden=false;$('go').onclick=()=>{$('how').hidden=true;last=Date.now();LS('seen',1)};$('today').onclick=start;
+$('share').onclick=async()=>{const x=`Stowaway ${g.n}  ${mmss(g.t)}\n${g.log.map(l=>l[1]?'🛟':'⭐').join('')}\nhttps://exmachina.in/stowaway`;
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({text:x});else{await navigator.clipboard.writeText(x);$('share').textContent='Copied'}}catch(e){}};
+$('ex').innerHTML=[['plant',1],['least',1],['chain',2],['short',3],['snail',1]].map(([w,k])=>`<div class="row"><div class="word">${[...w].map((c,i)=>`<span class="t${i===k?' y':''}">${c}</span>`).join('')}</div><span class="s full">${w[k]}</span></div>`).join('');
+fetch('puzzles.json').then(r=>r.json()).then(d=>{D=d;const o=LS('day');
+  if(o&&o.n===today()){g=o;draw();if(g.done)show();else say('Welcome back')}else start();
+  if(!LS('seen'))$('how').hidden=false}).catch(()=>say('The puzzles didn’t load. Check your connection and open Stowaway again.'));
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script></body></html>
