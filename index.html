@@ -45,9 +45,11 @@ h1{font-size:27px;font-weight:850;letter-spacing:-.025em;line-height:1.1}
 .sheet .push{margin-top:auto}
 #how{background:var(--sky);color:var(--ink)}#how .b{background:var(--ink);color:#fff}
 #end{background:#0b2545}
-.nums{display:flex;gap:26px}.nums b{display:block;font-size:31px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.15}.nums span{font-size:15px;opacity:.8}
-#ec{display:grid;gap:6px}#ec p{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.05em;padding:8px 14px;border-radius:11px}#ec span{font-weight:550;font-size:15px;text-transform:none;letter-spacing:0}
-.star,.nums i,#ec i{color:var(--flag);font-style:normal}.nums i{font-size:.8em;margin-left:2px}#ec i{font-size:19px;margin-left:5px}#solo{font-weight:700;color:var(--flag)}
+.nums{display:flex;gap:clamp(12px,6vw,26px);white-space:nowrap}@media(max-width:350px){.nums b{font-size:26px!important}}.nums b{display:block;font-size:31px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.15}.nums span{font-size:15px;opacity:.8}
+#ec{display:grid;gap:6px}#ec details{border-radius:11px;overflow:hidden}#ec summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;list-style:none}#ec summary::-webkit-details-marker{display:none}#ec summary:focus-visible{outline:3px solid var(--flag);outline-offset:-3px}#ec span{font-weight:550;font-size:15px;text-transform:none;letter-spacing:0}
+#ec p{display:flex;flex-wrap:wrap;gap:2px 16px;padding:0 14px 12px;font-weight:650;font-size:16px;text-transform:uppercase;letter-spacing:.05em}#ec p span{font:inherit;text-transform:inherit;letter-spacing:inherit}#ec p b{color:var(--flag);font-weight:850}
+.star,.nums i,#ec i{color:var(--flag);font-style:normal}.nums i{font-size:.8em;margin-left:2px}#ec i{font-size:19px;margin-left:5px}#tip{font-size:15px;opacity:.8;margin-top:-8px}#solo{font-weight:700;color:var(--flag)}
+#next{margin:auto 0;text-align:center}#end .push{margin-top:0}#end #next[hidden]+.push{margin-top:auto}
 #next b{display:block;font-size:44px;font-weight:850;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--flag)}
 #tray{position:fixed;inset:0;z-index:2;background:#0b254599;display:flex;align-items:flex-end}
 #tray>div{background:var(--sky);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 16px);width:100%;max-width:430px;margin:0 auto;display:grid;gap:9px}
@@ -74,6 +76,7 @@ h1{font-size:27px;font-weight:850;letter-spacing:-.025em;line-height:1.1}
 <div class="push"><button class="b" id="go">Play</button></div></div></section>
 
 <section class="sheet" id="end" hidden><div class="in"><h2 id="et"></h2><div class="nums" id="en"></div><p id="solo" hidden></p><div id="ec"></div>
+<p id="tip">Tap a word to see where it was hiding.</p>
 <div id="next"><span>Next stowaway in</span><b id="cd"></b></div>
 <div class="push"><button class="b main" id="share">Share</button><button class="b main" id="today" hidden>Play today’s</button></div></div></section>
 <script>
@@ -114,12 +117,12 @@ function won(a){busy=true;$('board').classList.add('win');const star=!g.log[g.k]
       rows.slice(1).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:280,delay:380+i*60,fill:'backwards'}))}
     busy=false},star?1250:850)}
 function finish(){const s=LS('stats')||{streak:0,last:0,played:0};
-  if(s.last!==g.n){s.streak=s.last===g.n-1?s.streak+1:1;s.last=g.n;s.played++;s.solo=sum(1)?0:(s.solo||0)+1;LS('stats',s)}save()}
+  if(s.last!==g.n){s.streak=s.last===g.n-1?s.streak+1:1;s.last=g.n;s.played++;s.solo=sum(1)?0:(s.solo||0)+1;s.best=Math.max(s.best||0,s.streak);const h=LS('days')||{};h[g.n]=[Math.round(g.t),g.log];LS('days',h);LS('stats',s)}save()}
 const sum=j=>g.log.reduce((a,b)=>a+b[j],0),pl=(n,w)=>n+' '+w+(n===1?'':'s');
 function show(){const s=LS('stats')||{},sl=sum(0),h=sum(1);
   $('et').textContent=h===0?(sl?'All five caught, without a hint':'A perfect voyage'):'Safe in port, with a little help';
-  $('en').innerHTML=[[mmss(g.t),'time'],[sl,sl===1?'slip':'slips'],[g.log.filter(l=>!l[1]).length+'<i>★</i>','of 5 stars'],[s.streak||1,'day streak']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
-  $('ec').innerHTML=PL().map((x,i)=>{const[l,m]=g.log[i];return`<p style="background:${SEA[i]}">${x[1]}<span>${[m&&pl(m,'hint'),l&&pl(l,'slip')].filter(Boolean).join(', ')}${m?'':' <i>★</i>'}</span></p>`}).join('');
+  $('en').innerHTML=[[mmss(g.t),'time'],[sl,sl===1?'slip':'slips'],[g.log.filter(l=>!l[1]).length+'<i>★</i>','stars'],[s.streak||1,'streak'],...(s.best>s.streak?[[s.best,'best']]:[])].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('ec').innerHTML=PL().map(([ws,a],i)=>{const[l,m]=g.log[i];return`<details name="set" style="background:${SEA[i]}"><summary>${a}<span>${[m&&pl(m,'hint'),l&&pl(l,'slip')].filter(Boolean).join(', ')}${m?'':' <i>★</i>'}</span></summary><p>${ws.map((w,r)=>{const k=D.cuts[w].find(x=>w[x]===a[r]);return`<span>${w.slice(0,k)}<b>${w[k]}</b>${w.slice(k+1)}</span>`}).join('')}</p></details>`}).join('');
   $('solo').hidden=!(s.solo>1);$('solo').textContent=`${s.solo} days running without a hint`;$('share').textContent='Share';$('end').hidden=false;tick()}
 function tick(){if($('end').hidden||!g)return;const d=new Date(),open=today()!==g.n;
   $('next').hidden=open;$('today').hidden=!open;$('share').hidden=open;if(open)return;
