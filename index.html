@@ -76,7 +76,7 @@ h1{font-size:27px;font-weight:850;letter-spacing:-.025em;line-height:1.1}
 <p>Tap it to take it out. What’s left must still be a word.</p><div class="ex" id="ex" aria-hidden="true"></div>
 <p>The five stowaways spell a hidden word, read downwards. Here it’s LEARN.</p>
 <p>That word opens the next set. There are five sets a day, and each has more possible stowaways than the last. Solve a set without a hint to earn its star. </p>
-<p>You get one go a day, so think before you tap. A letter that’s right first time is a full tile, one you correct before all five are in is a half, and one still wrong when all five are in is empty. A dotted tile means a hint. Share the last word’s five tiles to compare.</p>
+<p>You get one go a day, so think before you tap. A letter that’s right first time is a full tile, one you correct before all five are in is a half, and one still wrong when all five are in is empty. A dotted tile means a hint, and once you take one in a word, its empty tiles turn dotted too. Share your tiles for all five words to compare.</p>
 <div class="push"><button class="b" id="go">Play</button></div></div></section>
 
 <section class="sheet" id="end" hidden><div class="in"><h2 id="et"></h2><div class="nums" id="en"></div><p id="solo" hidden></p><div id="ec"></div>
@@ -92,8 +92,8 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let D,g,busy=false,last=Date.now();
 const PL=()=>D.puzzles[g.p],SET=()=>PL()[g.k],fresh=()=>({pick:[-1,-1,-1,-1,-1],fix:[],clue:false,marks:false});
 const past=n=>{const h=(LS('days')||{})[n];return h?{n,p:(n-1)%D.puzzles.length,k:4,...fresh(),t:h[0],log:h[1],go:h[2],done:true}:null};
-// How each letter went: 0 right first time, 1 wrong and then corrected, 2 still wrong when all five were in, 3 found with a hint
-const mark=(r,v)=>{if(g.go)g.go[g.k][r]=Math.max(g.go[g.k][r],v)};
+// How each letter went: 0 right first time, 1 wrong and then corrected, 2 still wrong when all five were in, 3 found with a hint. Once a hint is taken in a word, its 2s are 3s
+const mark=(r,v)=>{if(v===2&&g.log[g.k][1])v=3;if(g.go)g.go[g.k][r]=Math.max(g.go[g.k][r],v)};
 function start(){const n=today(),o=past(n);if(o){g=o;save();draw();return show()}g={n,p:(n-1)%D.puzzles.length,k:0,...fresh(),log:[0,1,2,3,4].map(()=>[0,0]),t:0,go:[0,1,2,3,4].map(()=>[0,0,0,0,0]),done:false};save();$('end').hidden=true;draw();say('Take one letter out of each word')}
 const save=()=>LS('day',g),say=h=>$('msg').innerHTML=h,cut=(w,i)=>w.slice(0,i)+w.slice(i+1);
 function draw(){const[ws]=SET();document.body.dataset.k=g.k;$('way').style.setProperty('--p',(g.done?5:g.k)/5);
@@ -129,18 +129,19 @@ function finish(){const o=past(g.n);if(o){g=o;return save()}const s=LS('stats')|
 const sum=j=>g.log.reduce((a,b)=>a+b[j],0),pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const HOW=['first time','corrected','missed','with a hint'],stars=()=>g.log.filter(l=>!l[1]).length,URL_='https://exmachina.in/stowaway';
 // Games begun before the tiles existed have no g.go, and share as they used to.
-const shareText=()=>g.go?`Stowaway ${g.n}\n${g.go[4].map(v=>'■◧□⬚'[v]).join(' ')}\n${URL_}`:`Stowaway ${g.n}  ${mmss(g.t)}\n${g.log.map(l=>l[1]?'🛟':'⭐').join('')}\n${URL_}`;
+const shareText=()=>g.go?`Stowaway ${g.n}\n${g.go.map(w=>w.map(v=>'■◧□⬚'[v]).join(' ')).join('\n')}\n${URL_}`:`Stowaway ${g.n}  ${mmss(g.t)}\n${g.log.map(l=>l[1]?'🛟':'⭐').join('')}\n${URL_}`;
 let card=null;
 function drawCard(){card=null;if(!g.go)return;const n=g.n,c=document.createElement('canvas'),x=c.getContext('2d'),F=(w,z)=>x.font=`${w} ${z}px ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
-  c.width=1200;c.height=816;x.scale(4,4);x.fillStyle='#f6e7cd';x.fillRect(0,0,300,204);
+  c.width=1200;c.height=1552;x.scale(4,4);x.fillStyle='#f6e7cd';x.fillRect(0,0,300,388);
   x.save();x.translate(200,37);x.scale(1.35,1.35);document.querySelectorAll('#ship path').forEach(p=>{x.fillStyle=p.getAttribute('fill');x.fill(new Path2D(p.getAttribute('d')))});x.restore();
   x.fillStyle='#0b2545';F(800,25);x.fillText('Stowaway',22,40);F(650,19);x.fillText('Day '+n,22,68);
-  const s=x.createLinearGradient(0,88,0,204);s.addColorStop(0,'#14767c');s.addColorStop(1,'#06172e');x.fillStyle=s;x.fill(new Path2D('M0 204V88'+'q9.375 -7 18.75 0t18.75 0'.repeat(8)+'V204z'));
+  x.fillStyle=SEA[0];x.fill(new Path2D('M0 100V88'+'q9.375 -7 18.75 0t18.75 0'.repeat(8)+'V100z'));
+  SEA.forEach((f,k)=>{x.fillStyle=f;x.fillRect(0,94+k*52,300,k===4?90:53)});
   const box=(a,b,w,h,q)=>{x.beginPath();x.moveTo(a+q,b);x.arcTo(a+w,b,a+w,b+h,q);x.arcTo(a+w,b+h,a,b+h,q);x.arcTo(a,b+h,a,b,q);x.arcTo(a,b,a+w,b,q);x.closePath()};
-  g.go[4].forEach((v,i)=>{const a=23+i*52,b=106;x.fillStyle=x.strokeStyle='#ffc832';x.lineWidth=3;
-    if(v<2){x.save();x.beginPath();x.rect(a,v?b+23:b,46,46);x.clip();box(a,b,46,46,8);x.fill();x.restore()}
-    x.globalAlpha=v===2?.6:1;x.setLineDash(v>2?[4.2,4.05]:[]);box(a+1.5,b+1.5,43,43,6.5);x.stroke();x.setLineDash([]);x.globalAlpha=1});
-  x.fillStyle='#ffffffd9';F(600,13);x.textAlign='center';x.fillText('exmachina.in/stowaway',150,184);
+  g.go.forEach((w,k)=>w.forEach((v,i)=>{const a=30+i*50,b=100+k*52;x.fillStyle=x.strokeStyle='#ffc832';x.lineWidth=3;
+    if(v<2){x.save();x.beginPath();x.rect(a,v?b+20:b,40,40);x.clip();box(a,b,40,40,7.5);x.fill();x.restore()}
+    x.globalAlpha=v===2?.6:1;x.setLineDash(v>2?[4,3.9]:[]);box(a+1.5,b+1.5,37,37,6);x.stroke();x.setLineDash([]);x.globalAlpha=1}));
+  x.fillStyle='#ffffffd9';F(600,13);x.textAlign='center';x.fillText('exmachina.in/stowaway',150,373);
   c.toBlob(b=>{if(b&&g.n===n)card=new File([b],`stowaway-${n}.png`,{type:'image/png'})},'image/png')}
 function show(){const s=LS('stats')||{},sl=sum(0),h=sum(1);
   $('et').textContent=h===0?(sl?'All five caught, without a hint':'A perfect voyage'):'Safe in port, with a little help';
@@ -157,7 +158,7 @@ $('board').onclick=e=>{if(busy||g.done)return;const t=e.target.closest('.t'),s=e
   if(t)lift(+t.dataset.r,+t.dataset.i);else if(s){const r=+s.dataset.s;if(g.fix.includes(r))return say('That one’s already right');g.pick[r]=-1;paint();save();say('')}};
 $('clear').onclick=()=>{if(busy)return;g.pick=g.pick.map((p,r)=>g.fix.includes(r)?p:-1);paint();save();say('')};
 $('hint').onclick=()=>{if(busy||g.done)return;$('h1').disabled=g.clue;$('h2').disabled=g.marks;$('tray').hidden=false;$('no').focus({preventScroll:true})};
-const helped=()=>SET()[0].forEach((w,r)=>{if(w[g.pick[r]]!==SET()[1][r])mark(r,3)}),used=f=>()=>{$('tray').hidden=true;g.log[g.k][1]++;say('');f();save()};
+const helped=()=>SET()[0].forEach((w,r)=>{if(w[g.pick[r]]!==SET()[1][r])mark(r,3)}),used=f=>()=>{$('tray').hidden=true;g.log[g.k][1]++;if(g.go)g.go[g.k]=g.go[g.k].map(v=>v===2?3:v);say('');f();save()};
 $('h1').onclick=used(()=>{helped();g.clue=true;paint()});$('h2').onclick=used(()=>{helped();g.marks=true;paint();say('Underlined letters can come out')});
 $('h3').onclick=used(()=>{const[ws,a]=SET(),bad=[0,1,2,3,4].filter(r=>!g.fix.includes(r)&&!(g.pick[r]>=0&&ws[r][g.pick[r]]===a[r]));
   const r=bad.sort((x,y)=>D.cuts[ws[y]].length-D.cuts[ws[x]].length)[0];g.pick[r]=D.cuts[ws[r]].find(i=>ws[r][i]===a[r]);g.fix.push(r);mark(r,3);paint();check(r)});
