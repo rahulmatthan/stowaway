@@ -76,11 +76,11 @@ h1{font-size:27px;font-weight:850;letter-spacing:-.025em;line-height:1.1}
 <p>Tap it to take it out. What’s left must still be a word.</p><div class="ex" id="ex" aria-hidden="true"></div>
 <p>The five stowaways spell a hidden word, read downwards. Here it’s LEARN.</p>
 <p>That word opens the next set. There are five sets a day, and each has more possible stowaways than the last. Solve a set without a hint to earn its star. </p>
-<p>You get one go a day, so think before you tap. A letter that’s right first time is a full tile, one you correct before all five are in is a half, and one still wrong when all five are in is empty. A dotted tile means a hint, and once you take one in a word, its empty tiles turn dotted too. Share your tiles for all five words to compare.</p>
+<p>You get one go a day, so think before you tap. A letter that’s right first time is a full tile, one you correct before all five are in is a half, and one still wrong when all five are in is empty. A dotted tile means a hint, and once you take one in a word, its empty tiles turn dotted too. Your score is the number of full tiles, out of 25.</p>
 <div class="push"><button class="b" id="go">Play</button></div></div></section>
 
 <section class="sheet" id="end" hidden><div class="in"><h2 id="et"></h2><div class="nums" id="en"></div><p id="solo" hidden></p><div id="ec"></div>
-<p id="key"><span><em class="d0"></em>first time</span><span><em class="d1"></em>corrected</span><span><em class="d2"></em>missed</span><span><em class="d3"></em>hint</span></p>
+<p id="key"><span><em class="d0"></em>first time</span><span><em class="d1"></em>fixed</span><span><em class="d2"></em>missed</span><span><em class="d3"></em>hint</span></p>
 <p id="tip">Tap a word to see where it was hiding.</p>
 <div id="next"><span>Next stowaway in</span><b id="cd"></b></div>
 <div class="push"><button class="b main" id="share">Share</button><button class="b main" id="today" hidden>Play today’s</button></div></div></section>
@@ -127,25 +127,28 @@ function won(a){busy=true;$('board').classList.add('win');const star=!g.log[g.k]
 function finish(){const o=past(g.n);if(o){g=o;return save()}const s=LS('stats')||{streak:0,last:0,played:0};
   if(s.last!==g.n){s.streak=s.last===g.n-1?s.streak+1:1;s.last=g.n;s.played++;s.solo=sum(1)?0:(s.solo||0)+1;s.best=Math.max(s.best||0,s.streak);const h=LS('days')||{};h[g.n]=[Math.floor(g.t),g.log,g.go];LS('days',h);LS('stats',s)}save()}
 const sum=j=>g.log.reduce((a,b)=>a+b[j],0),pl=(n,w)=>n+' '+w+(n===1?'':'s');
-const HOW=['first time','corrected','missed','with a hint'],stars=()=>g.log.filter(l=>!l[1]).length,URL_='https://exmachina.in/stowaway';
+const HOW=['first time','fixed','missed','with a hint'],stars=()=>g.log.filter(l=>!l[1]).length,URL_='https://exmachina.in/stowaway';
 // Games begun before the tiles existed have no g.go, and share as they used to.
-const shareText=()=>g.go?`Stowaway ${g.n}\n${g.go.map(w=>w.map(v=>'■◧□⬚'[v]).join(' ')).join('\n')}\n${URL_}`:`Stowaway ${g.n}  ${mmss(g.t)}\n${g.log.map(l=>l[1]?'🛟':'⭐').join('')}\n${URL_}`;
+const score=()=>g.go.flat().filter(v=>!v).length;
+const shareText=()=>g.go?`Stowaway ${g.n}: ${score()}/25\n${g.go.map(w=>w.map(v=>'■◧□⬚'[v]).join(' ')).join('\n')}\n${URL_}`:`Stowaway ${g.n}  ${mmss(g.t)}\n${g.log.map(l=>l[1]?'🛟':'⭐').join('')}\n${URL_}`;
 let card=null;
 function drawCard(){card=null;if(!g.go)return;const n=g.n,c=document.createElement('canvas'),x=c.getContext('2d'),F=(w,z)=>x.font=`${w} ${z}px ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
-  c.width=1200;c.height=1552;x.scale(4,4);x.fillStyle='#f6e7cd';x.fillRect(0,0,300,388);
-  x.save();x.translate(200,37);x.scale(1.35,1.35);document.querySelectorAll('#ship path').forEach(p=>{x.fillStyle=p.getAttribute('fill');x.fill(new Path2D(p.getAttribute('d')))});x.restore();
-  x.fillStyle='#0b2545';F(800,25);x.fillText('Stowaway',22,40);F(650,19);x.fillText('Day '+n,22,68);
-  x.fillStyle=SEA[0];x.fill(new Path2D('M0 100V88'+'q9.375 -7 18.75 0t18.75 0'.repeat(8)+'V100z'));
-  SEA.forEach((f,k)=>{x.fillStyle=f;x.fillRect(0,94+k*52,300,k===4?90:53)});
+  c.width=1200;c.height=1744;x.scale(4,4);x.fillStyle='#f6e7cd';x.fillRect(0,0,300,436);
+  x.save();x.translate(200,63);x.scale(1.35,1.35);document.querySelectorAll('#ship path').forEach(p=>{x.fillStyle=p.getAttribute('fill');x.fill(new Path2D(p.getAttribute('d')))});x.restore();
+  x.fillStyle='#0b2545';F(750,18);x.fillText('Stowaway '+n,28,33);F(850,46);x.fillText(score()+'/25',26,75);F(650,14);x.fillText('letters right first time',28,99);
+  x.fillStyle=SEA[0];x.fill(new Path2D('M0 126V114'+'q9.375 -7 18.75 0t18.75 0'.repeat(8)+'V126z'));
+  SEA.forEach((f,k)=>{x.fillStyle=f;x.fillRect(0,120+k*52,300,k===4?200:53)});
   const box=(a,b,w,h,q)=>{x.beginPath();x.moveTo(a+q,b);x.arcTo(a+w,b,a+w,b+h,q);x.arcTo(a+w,b+h,a,b+h,q);x.arcTo(a,b+h,a,b,q);x.arcTo(a,b,a+w,b,q);x.closePath()};
-  g.go.forEach((w,k)=>w.forEach((v,i)=>{const a=30+i*50,b=100+k*52;x.fillStyle=x.strokeStyle='#ffc832';x.lineWidth=3;
-    if(v<2){x.save();x.beginPath();x.rect(a,v?b+20:b,40,40);x.clip();box(a,b,40,40,7.5);x.fill();x.restore()}
-    x.globalAlpha=v===2?.6:1;x.setLineDash(v>2?[4,3.9]:[]);box(a+1.5,b+1.5,37,37,6);x.stroke();x.setLineDash([]);x.globalAlpha=1}));
-  x.fillStyle='#ffffffd9';F(600,13);x.textAlign='center';x.fillText('exmachina.in/stowaway',150,373);
+  const tile=(v,a,b,z)=>{const l=z>20?3:1.5;x.fillStyle=x.strokeStyle='#ffc832';x.lineWidth=l;
+    if(v<2){x.save();x.beginPath();x.rect(a,v?b+z/2:b,z,z);x.clip();box(a,b,z,z,z*.19);x.fill();x.restore()}
+    x.globalAlpha=v===2?.6:1;x.setLineDash(v>2?(z>20?[4,3.9]:[2,1.6]):[]);box(a+l/2,b+l/2,z-l,z-l,z*.15);x.stroke();x.setLineDash([]);x.globalAlpha=1};
+  g.go.forEach((w,k)=>w.forEach((v,i)=>tile(v,30+i*50,126+k*52,40)));
+  F(600,11.5);const K=['first time','fixed','missed','hint'],W=K.map(t=>x.measureText(t).width+16),gap=(240-W.reduce((a,b)=>a+b))/3;let a=30;K.forEach((t,v)=>{tile(v,a,391,12);x.fillStyle='#fff';x.fillText(t,a+16,401);a+=W[v]+gap});
+  x.fillStyle='#ffffffd9';F(600,13);x.textAlign='center';x.fillText('exmachina.in/stowaway',150,424);
   c.toBlob(b=>{if(b&&g.n===n)card=new File([b],`stowaway-${n}.png`,{type:'image/png'})},'image/png')}
 function show(){const s=LS('stats')||{},sl=sum(0),h=sum(1);
   $('et').textContent=h===0?(sl?'All five caught, without a hint':'A perfect voyage'):'Safe in port, with a little help';
-  $('en').innerHTML=[[mmss(g.t),'time'],[sl,sl===1?'slip':'slips'],[stars()+'<i>★</i>','stars'],[s.streak||1,'streak'],...(s.best>s.streak?[[s.best,'best']]:[])].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('en').innerHTML=[...(g.go?[[score()+'/25','first time'],[mmss(g.t),'time']]:[[mmss(g.t),'time'],[sl,sl===1?'slip':'slips']]),...(g.go?[]:[[stars()+'<i>★</i>','stars']]),[s.streak||1,'streak'],...(s.best>s.streak?[[s.best,'best']]:[])].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   $('ec').innerHTML=PL().map(([ws,a],i)=>{const[l,m]=g.log[i];return`<details name="set" style="background:${SEA[i]}"><summary>${a}<span>${g.go?g.go[i].map(v=>`<em class="d${v}" role="img" aria-label="${HOW[v]}"></em>`).join(''):[m&&pl(m,'hint'),l&&pl(l,'slip')].filter(Boolean).join(', ')}${m?(g.go?'<i></i>':''):' <i>★</i>'}</span></summary><p>${ws.map((w,r)=>{const k=D.cuts[w].find(x=>w[x]===a[r]);return`<span>${w.slice(0,k)}<b>${w[k]}</b>${w.slice(k+1)}</span>`}).join('')}</p></details>`}).join('');
   drawCard();$('key').hidden=!g.go;$('solo').hidden=!(s.solo>1);$('solo').textContent=`${s.solo} days running without a hint`;$('share').textContent='Share';$('end').hidden=false;tick()}
 function tick(){if($('end').hidden||!g)return;const d=new Date(),open=today()!==g.n;
@@ -166,7 +169,7 @@ $('no').onclick=()=>$('tray').hidden=true;$('tray').onclick=e=>{if(e.target===$(
 document.onkeydown=e=>{if(e.key==='Escape')$('tray').hidden=true};
 $('q').onclick=()=>$('how').hidden=false;$('go').onclick=()=>{$('how').hidden=true;last=Date.now();LS('seen',1)};$('today').onclick=start;
 $('share').onclick=async()=>{const x=shareText(),done=t=>$('share').textContent=t;
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share(card&&navigator.canShare&&navigator.canShare({files:[card]})?{files:[card],text:URL_}:{text:x})}catch(e){}return}
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share(card&&navigator.canShare&&navigator.canShare({files:[card]})?{files:[card],text:`Stowaway ${g.n}: ${score()}/25\n${URL_}`}:{text:x})}catch(e){}return}
   try{if(!card)throw 0;await navigator.clipboard.write([new ClipboardItem({'image/png':card})]);done('Picture copied')}catch(e){try{await navigator.clipboard.writeText(x);done('Copied')}catch(e){}}};
 $('ex').innerHTML=[['plant',1],['least',1],['chain',2],['short',3],['snail',1]].map(([w,k])=>`<div class="row"><div class="word">${[...w].map((c,i)=>`<span class="t${i===k?' y':''}">${c}</span>`).join('')}</div><span class="s full">${w[k]}</span></div>`).join('');
 fetch('puzzles.json').then(r=>r.json()).then(d=>{D=d;const o=LS('day');
